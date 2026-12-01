@@ -243,12 +243,7 @@ const appData = {
     if (this.cmsPrice === 50) {
       this.fullPrice *= 1.5;
     } else if (this.cmsPrice !== 50) {
-      console.log('other ', this.cmsPrice);
       this.fullPrice = (this.fullPrice * this.cmsPrice) / 100 + this.fullPrice;
-          console.log('screenPrice ', this.screenPrice);
-          console.log('servicePricesNumber ', this.servicePricesNumber);
-          console.log('servicePricesPercent ', this.servicePricesPercent);
-          console.log('fullPrice ', this.fullPrice);
     }
 
     this.servicePercentPrice = Math.ceil(
