@@ -79,7 +79,6 @@ const appData = {
     this.servicePricesPercent = 0;
     this.servicePricesNumber = 0;
     this.fullPrice = 0;
-    this.cmsPrice = 0;
 
     this.addScreens();
     this.addServices();
@@ -119,6 +118,9 @@ const appData = {
     });
 
     cmsOpen.checked = false;
+    this.cmsPrice = 0;
+    cmsVariant.querySelector('select').selectedIndex = 0;
+    cmsVariant.querySelector('#cms-other-input').value = '';
     cmsVariant.style.display = 'none';
     cmsInputContainer.style.display = 'none';
 
@@ -211,17 +213,16 @@ const appData = {
     select.addEventListener('change', () => {
       if (select.value === '50') {
         this.cmsPrice = +select.value;
-        console.log(this.cmsPrice);
 
         cmsInputContainer.style.display = 'none';
       } else if (select.value === 'other') {
         cmsInputContainer.style.display = 'flex';
         input.addEventListener('input', () => {
           this.cmsPrice = +input.value;
-          console.log(this.cmsPrice);
         });
       } else {
         cmsInputContainer.style.display = 'none';
+        this.cmsPrice = 0;
       }
     });
   },
@@ -238,22 +239,16 @@ const appData = {
       this.servicePricesPercent +=
         (this.screenPrice * this.servicesPercent[key]) / 100;
     }
-
-    // this.fullPrice =
-    //   this.screenPrice + this.servicePricesNumber + this.servicePricesPercent;
-
-    if (cmsOpen.checked && this.cmsPrice === 50) {
+    if (this.cmsPrice === 50) {
       this.fullPrice =
         (this.screenPrice +
           this.servicePricesNumber +
           this.servicePricesPercent) *
         1.5;
-      // this.fullPrice *= 1.5;
-      console.log(this.cmsPrice);
-      console.log(this.fullPrice);
-    } else if (cmsOpen.checked && this.cmsPrice !== 50) {
-      this.fullPrice = (this.fullPrice / this.cmsPrice) * 100;
-      console.log(this.cmsPrice);
+    } else if (this.cmsPrice !== 50) {
+      this.fullPrice = ((this.screenPrice +
+          this.servicePricesNumber +
+          this.servicePricesPercent) / this.cmsPrice) * 100;
     }
 
     this.servicePercentPrice = Math.ceil(
