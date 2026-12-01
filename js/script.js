@@ -222,7 +222,6 @@ const appData = {
         });
       } else {
         cmsInputContainer.style.display = 'none';
-        this.cmsPrice = 0;
       }
     });
   },
@@ -239,16 +238,17 @@ const appData = {
       this.servicePricesPercent +=
         (this.screenPrice * this.servicesPercent[key]) / 100;
     }
+
+    this.fullPrice = this.screenPrice + this.servicePricesNumber + this.servicePricesPercent;
     if (this.cmsPrice === 50) {
-      this.fullPrice =
-        (this.screenPrice +
-          this.servicePricesNumber +
-          this.servicePricesPercent) *
-        1.5;
+      this.fullPrice *= 1.5;
     } else if (this.cmsPrice !== 50) {
-      this.fullPrice = ((this.screenPrice +
-          this.servicePricesNumber +
-          this.servicePricesPercent) / this.cmsPrice) * 100;
+      console.log('other ', this.cmsPrice);
+      this.fullPrice = (this.fullPrice * this.cmsPrice) / 100 + this.fullPrice;
+          console.log('screenPrice ', this.screenPrice);
+          console.log('servicePricesNumber ', this.servicePricesNumber);
+          console.log('servicePricesPercent ', this.servicePricesPercent);
+          console.log('fullPrice ', this.fullPrice);
     }
 
     this.servicePercentPrice = Math.ceil(
