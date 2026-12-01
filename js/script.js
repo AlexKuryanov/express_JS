@@ -1,6 +1,7 @@
 'use strict';
 
 const title = document.getElementsByTagName('h1')[0];
+const mainControls = document.querySelector('.main-controls');
 
 const startButton = document.getElementById('start');
 const resetButton = document.getElementById('reset');
@@ -9,6 +10,12 @@ const buttonPlus = document.querySelector('.screen-btn');
 
 const otherItemsPercent = document.querySelectorAll('.other-items.percent');
 const otherItemsNumber = document.querySelectorAll('.other-items.number');
+
+const cmsOpen = document.getElementById('cms-open');
+const cmsVariant = document.querySelector(
+  '.cms .main-controls__item:nth-child(2)',
+);
+const cmsInputContainer = cmsVariant.querySelector('.main-controls__input');
 
 const range = document.querySelector('.rollback input[type="range"]');
 const rangeValue = document.querySelector('.rollback .range-value');
@@ -23,7 +30,6 @@ let screens = document.querySelectorAll('.screen');
 
 const appData = {
   rollback: +range.value,
-  // title: '',
   screens: [],
   screenPrice: 0,
   adaptive: false,
@@ -34,6 +40,7 @@ const appData = {
   servicePercentPrice: 0,
   servicesPercent: {},
   servicesNumber: {},
+  cmsPrice: 0,
   isCalculated: false,
   init: function () {
     this.addTitle();
@@ -57,6 +64,7 @@ const appData = {
         totalCountRollback.value = this.servicePercentPrice;
       }
     });
+    cmsOpen.addEventListener('change', this.addCms.bind(this));
   },
   start: function () {
     this.checkScreens();
@@ -71,23 +79,56 @@ const appData = {
     this.servicePricesPercent = 0;
     this.servicePricesNumber = 0;
     this.fullPrice = 0;
+    this.cmsPrice = 0;
 
     this.addScreens();
     this.addServices();
+    this.addCms();
     this.addPrices();
     this.isCalculated = true;
     this.showResult();
     startButton.style.display = 'none';
     resetButton.style.display = 'inline-block';
+    mainControls.style.pointerEvents = 'none';
   },
   reset: function () {
-    console.log('reset');
-    console.log(screens);
+    total.value = '';
+    totalCount.value = '';
+    totalCountOther.value = '';
+    fullTotalCount.value = '';
+    totalCountRollback.value = '';
 
-    this.init.bind(this);
+    screens.forEach((screen, index) => {
+      const select = screen.querySelector('select');
+      const input = screen.querySelector('input');
+      if (index > 0) {
+        screen.remove();
+      } else {
+        select.value = '';
+        input.value = '';
+      }
+    });
+
+    otherItemsPercent.forEach((item) => {
+      const check = item.querySelector('input[type=checkbox]');
+      check.checked = false;
+    });
+    otherItemsNumber.forEach((item) => {
+      const check = item.querySelector('input[type=checkbox]');
+      check.checked = false;
+    });
+
+    cmsOpen.checked = false;
+    cmsVariant.style.display = 'none';
+    cmsInputContainer.style.display = 'none';
+
+    this.rollback = 0;
+    rangeValue.textContent = `${this.rollback}%`;
+    range.value = this.rollback;
 
     startButton.style.display = 'inline-block';
     resetButton.style.display = 'none';
+    mainControls.style.pointerEvents = 'initial';
   },
   addTitle: function () {
     document.title = title.textContent;
@@ -162,6 +203,28 @@ const appData = {
       }
     });
   },
+  addCms: function () {
+    cmsVariant.style.display = cmsOpen.checked ? 'flex' : 'none';
+
+    const select = cmsVariant.querySelector('select');
+    const input = cmsVariant.querySelector('#cms-other-input');
+    select.addEventListener('change', () => {
+      if (select.value === '50') {
+        this.cmsPrice = +select.value;
+        console.log(this.cmsPrice);
+
+        cmsInputContainer.style.display = 'none';
+      } else if (select.value === 'other') {
+        cmsInputContainer.style.display = 'flex';
+        input.addEventListener('input', () => {
+          this.cmsPrice = +input.value;
+          console.log(this.cmsPrice);
+        });
+      } else {
+        cmsInputContainer.style.display = 'none';
+      }
+    });
+  },
   addPrices: function () {
     for (let screen of this.screens) {
       this.screenPrice += +screen.price;
@@ -170,12 +233,28 @@ const appData = {
     for (let key in this.servicesNumber) {
       this.servicePricesNumber += this.servicesNumber[key];
     }
+
     for (let key in this.servicesPercent) {
       this.servicePricesPercent +=
         (this.screenPrice * this.servicesPercent[key]) / 100;
     }
-    this.fullPrice =
-      this.screenPrice + this.servicePricesNumber + this.servicePricesPercent;
+
+    // this.fullPrice =
+    //   this.screenPrice + this.servicePricesNumber + this.servicePricesPercent;
+
+    if (cmsOpen.checked && this.cmsPrice === 50) {
+      this.fullPrice =
+        (this.screenPrice +
+          this.servicePricesNumber +
+          this.servicePricesPercent) *
+        1.5;
+      // this.fullPrice *= 1.5;
+      console.log(this.cmsPrice);
+      console.log(this.fullPrice);
+    } else if (cmsOpen.checked && this.cmsPrice !== 50) {
+      this.fullPrice = (this.fullPrice / this.cmsPrice) * 100;
+      console.log(this.cmsPrice);
+    }
 
     this.servicePercentPrice = Math.ceil(
       this.fullPrice - this.fullPrice * (this.rollback / 100),
